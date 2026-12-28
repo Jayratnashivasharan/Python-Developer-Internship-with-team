@@ -56,7 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         await engine.stop()
 
-    app = FastAPI(title="Distributed LLM Grid", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="Distributed Memory Grid", version="1.0.0", lifespan=lifespan)
 
     def _prep(body: GenerateIn):
         eng: Engine = app.state.engine

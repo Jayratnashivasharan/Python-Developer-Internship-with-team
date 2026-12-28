@@ -1,7 +1,21 @@
+# virtual environments
 venv/
 .venv/
+
+# python caches
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# secrets and local settings
 .env
 .vscode/
+.idea/
+
+# tool folders created by editors and helpers
+.pyprojectx/
+
+# generated runtime data (the gpualign web app writes job results here)
+webdata/
