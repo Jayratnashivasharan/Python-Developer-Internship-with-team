@@ -1,5 +1,16 @@
 # Deployment
 
+## Verification status (read this first)
+
+| Way of running | Status |
+|---|---|
+| Local, one command (`python run.py`) | **Verified** on Windows (Python 3.13) and Linux (Python 3.12) |
+| Manual start of workers and gateway on one computer | Verified through `run.py`, which does the same thing |
+| Several physical machines (manual) | **Not verified.** The steps below are written from the code, not tested on real machines |
+| Docker Compose, Docker Swarm, Kubernetes | **Not verified.** The files were checked against the code (paths, environment variables, entry points exist) but never built or deployed |
+
+Before relying on a container route, build and test it yourself and record the result here.
+
 ## Local (no Docker)
 ```bash
 pip install -r requirements.txt
@@ -7,6 +18,8 @@ python run.py                                  # web UI at http://localhost:8000
 python scripts/ws_client.py "Hello"            # streaming demo
 python scripts/load_test.py --concurrency 32 --requests 128
 ```
+On Windows, activate the virtual environment first and use `python -m pip install -r requirements.txt` (see the README).
+
 Real model: `python run.py --tp 2 --model-dir /models/Llama-3.2-1B --tokenizer /models/Llama-3.2-1B`
 (needs `pip install transformers`; `num_attention_heads`, `num_key_value_heads`, `intermediate_size` must divide by `--tp`).
 
@@ -44,3 +57,10 @@ Rank in Kubernetes is derived from the StatefulSet ordinal (`grid-worker-1` → 
 | `GRID_MAX_PREFILL_TOKENS` | 512 | prompt-token budget admitted per iteration |
 | `GRID_MAX_QUEUE` | 256 | waiting requests before HTTP 503 |
 | `GRID_STEP_TIMEOUT` | 60 | seconds before a step is declared failed |
+
+## Notes on the container files
+
+* `docker-compose.yml` mounts the repository's `models/` folder, so it starts with the tiny demo model.
+* The Swarm and Kubernetes files point `GRID_MODEL_DIR` at `/models/llama`, which is **not** in the repository. Provide a real checkpoint there (or change the path to `/models/tiny-llama`) before deploying.
+* The image tag `grid:cpu` must be built on every node, or pushed to a registry the nodes can reach.
+* A tensor-parallel size larger than 1 needs the worker count to match `WORLD_SIZE` and `GRID_WORKERS` in every file.
