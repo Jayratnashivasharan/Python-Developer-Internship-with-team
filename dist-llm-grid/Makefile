@@ -18,4 +18,4 @@ docker-up:      ## docker compose cluster
 lint:
 	ruff check grid tests scripts
 clean:
-	rm -rf models __pycache__ .pytest_cache
+	find . -name __pycache__ -type d -prune -exec rm -rf {} + ; rm -rf .pytest_cache
