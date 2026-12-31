@@ -35,9 +35,18 @@ def main(argv=None):
         with open(path, encoding="utf-8") as fh:
             runs.append(json.load(fh))
 
+    total_ok = sum(r.get("succeeded", 0) for r in runs)
+    if total_ok == 0:
+        print("ERROR: every request failed in these result files, so there is nothing to summarise.\n"
+              "Is the app running? Start it with 'python run.py', wait for READY, then run load_test.py again.", file=sys.stderr)
+        return 1
+
     steady = runs[1:] if len(runs) > 1 else runs      # the first run is warm-up when there are several
     last = runs[-1]
     sm = last.get("server_metrics", {})
+    if not isinstance(sm, dict):
+        print(f"(Server-side metrics were not available: {sm})", file=sys.stderr)
+        sm = {}
 
     def avg(key, sub=None):
         vals = [(r[key][sub] if sub else r[key]) for r in steady]
