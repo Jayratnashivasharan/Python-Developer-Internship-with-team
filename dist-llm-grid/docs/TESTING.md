@@ -43,6 +43,7 @@ The tensor-parallel and HuggingFace tests run a real small model.
 | Check | How | Result |
 |---|---|---|
 | Start the whole system | `python run.py`, wait for `READY` | Two workers (Gloo, CPU) and the gateway start; Playground streams tokens |
+| App from a fresh clone | `git clone`, new virtual environment, `python run.py` (29 Dec 2026, Windows) | Started, READY, Playground streamed tokens, Dashboard and Cluster tabs correct |
 | Every endpoint | `/health`, `/docs`, `/metrics`, `/v1/generate`, WebSocket | All respond |
 | Concurrency | `python scripts/load_test.py --concurrency 16 --requests 48` | All requests succeeded; average batch size above 1 (continuous batching seen live) |
 
@@ -55,5 +56,6 @@ Add a row each time the full suite is run on a new machine. Only runs that reall
 | Member 2's laptop | Windows, Python 3.13, CPU | `python -m pytest tests -q` (original suite) | 8 passed |
 | Member 2's laptop | Windows, Python 3.13, CPU | `python -m pytest tests/test_hf_reference.py -q` | 3 passed |
 | Member 2's laptop | Windows, Python 3.13, CPU | `python -m pytest tests -q` (original + config + HuggingFace tests) | 17 passed |
+| Member 2's laptop, **fresh clone from GitHub** (29 Dec 2026) | Windows 10, Python 3.13.5, PyTorch 2.16 (CPU) | `python -m pytest tests -q` | **50 passed** |
 | Reference Linux container (27 Dec 2026) | Python 3.12.3, PyTorch 2.16 (CPU), transformers 5.27 | `python -m pytest tests -q` | **50 passed, 0 skipped** |
 | Reference Linux container (27 Dec 2026) | same | `ruff check grid tests scripts` | All checks passed |

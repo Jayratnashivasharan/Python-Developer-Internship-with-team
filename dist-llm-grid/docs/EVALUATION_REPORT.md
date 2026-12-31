@@ -5,7 +5,7 @@ Prepared for: Zaalima Development Pvt. Ltd. | Version: v1.0 (final submission)
 ## 0. How to read this report
 
 Each claim says **where the evidence is** and whether it was **verified** (run and passed) or **not verified** (written but never run).
-Benchmark numbers always state the machine that produced them. Numbers from one machine must not be read as the speed of another.
+Benchmark numbers always state the machine that produced them (sections 3.1 to 3.3). Numbers from one machine must not be read as the speed of another.
 
 ## 1. Mid-project review (end of Week 2)
 
@@ -72,23 +72,60 @@ Server-side view after all three runs (144 requests, 4150 tokens, 300 steps, 0 f
 | Average batch size | 13.93 sequences per step |
 | KV-cache usage at the end | 0.0% (all blocks returned) |
 
-### 3.3 Team laptop measurements
+### 3.3 Team laptop run (29 Dec 2026)
 
-No load-test run was recorded on a team member's own computer for this submission, so the numbers above come from two Linux
-environments only (3.1 and 3.2). They show how the system behaves (batching, queueing, share of time spent communicating), not the
-speed a particular laptop, GPU or multi-machine cluster would reach.
+Measured by Member 2 on a laptop, from a fresh clone of the repository (the same steps a reviewer would follow).
+Three consecutive runs against one running cluster. The first run is excluded from the averages by convention. Raw data:
+`docs/load_test_mine_1.json`, `_2.json`, `_3.json`.
 
-To add a measurement from your own computer, run the load test three times and let the helper script build the table:
+| Item | Value |
+|---|---|
+| Computer | Intel Core i5-6300U @ 2.40 GHz (2 cores, 4 logical), 8 GB RAM, no GPU used |
+| Operating system | Windows 10 (10.0.19045) |
+| Python / PyTorch | 3.13.5 / 2.16.0 (CPU) |
+| Setting | Tensor-parallel size 2 (Gloo, CPU), 16 concurrent clients, 48 requests of up to 32 tokens per run |
+
+| Run | Succeeded | Throughput (tokens/s) | TTFT p50 / p95 (ms) | Latency p50 / p95 (ms) |
+|---|---|---|---|---|
+| 1 (excluded) | 48 of 48 | 126.7 | 2146.3 / 2458.6 | 3341.7 / 3557.4 |
+| 2 | 48 of 48 | 123.5 | 2231.1 / 2523.6 | 3016.8 / 4637.1 |
+| 3 | 48 of 48 | 135.1 | 2173.4 / 2336.7 | 3165.5 / 3620.0 |
+| **Average of runs 2 and 3** | | **129.3** | **2202.2 / 2430.1** | **3091.2 / 4128.6** |
+
+Server-side view after the three runs (the Dashboard, `/metrics`):
+
+| Metric | Value |
+|---|---|
+| Requests finished / failed | 144 / 0 (4,020 tokens) |
+| TTFT measured by the server p50 / p95 | 98.3 / 293.8 ms |
+| Step time avg / p95 | 28.0 / 52.9 ms |
+| All-reduce time per step avg / p95 | 6.9 / 13.2 ms |
+| Inter-node overhead (gRPC plus scheduling) avg / p95 | 2.7 / 3.9 ms |
+| Average batch size | 6.25 sequences per step |
+| KV-cache usage at the end | 0.0% (all blocks returned) |
+
+Screenshots: `docs/images/dashboard_charts_during_load_test.png` (running requests rise to about 14 to 16 at once) and
+`docs/images/dashboard_after_load_test.png`.
+
+What this shows:
+
+* **Reliability.** All 144 requests succeeded and every KV-cache block was returned.
+* **Continuous batching.** The average batch size is well above 1, and the "active sequences" graph reaches 14 to 16 requests running together.
+* **Cost of splitting the model.** About a quarter of each step (6.9 of 28.0 ms) is the two workers combining results, plus about 3 ms of master-to-worker messaging.
+* **Speed.** About 129 tokens/s on this older dual-core laptop, compared with about 650 tokens/s in the Linux reference run B. All parts of the
+  system (two workers, the gateway and the load generator) share these four logical cores.
+* **Two different "time to first token" numbers.** The table above is measured by the load-test client (about 2.2 s at the median), while the server
+  measured about 0.1 s. The client measures from sending a request until the first token arrives, so it also includes any delay before the server
+  picks the request up. A likely cause is that on a 4-thread laptop the load generator competes with the workers and the gateway for CPU time.
+  This explanation was not tested separately. Use the server-side figure for engine behaviour and the client-side figure for what a user would feel on this machine.
+
+To repeat the measurement on another computer, start the app (`python run.py`) in one terminal and in a second terminal run the load test
+three times, then summarise it:
 
 ```bash
-python run.py                                                                  # terminal 1
-python scripts/load_test.py --concurrency 16 --requests 48 --max-new-tokens 32 --out docs/load_test_mine_1.json   # terminal 2
-python scripts/load_test.py --concurrency 16 --requests 48 --max-new-tokens 32 --out docs/load_test_mine_2.json
-python scripts/load_test.py --concurrency 16 --requests 48 --max-new-tokens 32 --out docs/load_test_mine_3.json
-python scripts/summarize_load_test.py docs/load_test_mine_1.json docs/load_test_mine_2.json docs/load_test_mine_3.json --cpu "your CPU model" --ram-gb 16
+python scripts/load_test.py --concurrency 16 --requests 48 --max-new-tokens 32 --out docs/load_test_mine_1.json    # then _2 and _3
+python scripts/summarize_load_test.py docs/load_test_mine_1.json docs/load_test_mine_2.json docs/load_test_mine_3.json --cpu "your CPU" --ram-gb 8
 ```
-
-The first run is treated as warm-up. Paste the printed table into this section.
 
 ### 3.4 What the numbers mean
 
