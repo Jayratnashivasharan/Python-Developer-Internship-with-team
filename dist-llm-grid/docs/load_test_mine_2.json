@@ -1,0 +1,65 @@
+{
+  "concurrency": 16,
+  "requests": 48,
+  "succeeded": 48,
+  "failed": 0,
+  "wall_s": 10.96,
+  "throughput_tok_s": 123.5,
+  "req_per_s": 4.38,
+  "ttft_ms": {
+    "p50": 2231.1,
+    "p95": 2523.6,
+    "p99": 2527.2
+  },
+  "latency_ms": {
+    "p50": 3016.8,
+    "p95": 4637.1,
+    "p99": 4640.8
+  },
+  "errors": [],
+  "server_metrics": {
+    "uptime_s": 80.4,
+    "requests": {
+      "total": 96,
+      "finished": 96,
+      "failed": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "tokens_generated": 2652,
+    "tokens_per_s": 32.98,
+    "steps": 500,
+    "kv_cache_usage": 0.0,
+    "ttft_ms": {
+      "avg": 124.918,
+      "p50": 91.199,
+      "p95": 408.965,
+      "p99": 411.076
+    },
+    "step_ms": {
+      "avg": 26.987,
+      "p50": 21.835,
+      "p95": 52.689,
+      "p99": 175.881
+    },
+    "worker_compute_ms": {
+      "avg": 24.289,
+      "p50": 19.436,
+      "p95": 49.354,
+      "p99": 165.69
+    },
+    "worker_allreduce_ms": {
+      "avg": 6.83,
+      "p50": 5.829,
+      "p95": 13.477,
+      "p99": 21.85
+    },
+    "inter_node_overhead_ms": {
+      "avg": 2.698,
+      "p50": 2.261,
+      "p95": 3.911,
+      "p99": 9.374
+    },
+    "avg_batch_size": 5.35
+  }
+}

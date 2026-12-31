@@ -26,12 +26,14 @@ python -m pip install -r requirements.txt
 python run.py                    # then open http://localhost:8000
 ```
 
-## What is in this repository
+## Repository layout
 
 | Folder | Contents |
 |---|---|
-| `dist-llm-grid/` | **This submission.** The distributed inference engine, tests, deployment files and documentation |
-| `zaalima-gpu-aligner/` | A **separate, unrelated project** from the same internship programme (a GPU genomic sequence aligner). It is **not part of this submission** and has its own README |
+| `dist-llm-grid/` | The whole project: the distributed inference engine, tests, deployment files and documentation |
+
+An unrelated project that was stored in this repository in earlier versions (a GPU genomic sequence aligner) has been removed.
+It is still available in the Git history.
 
 ## Honest status
 

@@ -69,6 +69,16 @@ Options: `python run.py --tp 4 --port 9000 --no-browser`. A real model: `python 
 | **Load test** | Sends N concurrent requests from the browser and reports TTFT p50/p95/p99, throughput and latency |
 | **Cluster & API** | Model details, worker ranks and backends, API reference |
 
+## Screenshots
+
+| Playground | Cluster and API |
+|---|---|
+| ![Playground streaming tokens](docs/images/playground.png) | ![Model and workers](docs/images/cluster.png) |
+
+| Dashboard after a load test (144 requests, 0 failed) | Running requests during the load test |
+|---|---|
+| ![Dashboard](docs/images/dashboard_after_load_test.png) | ![Charts during load test](docs/images/dashboard_charts_during_load_test.png) |
+
 ## Other commands
 
 ```bash
