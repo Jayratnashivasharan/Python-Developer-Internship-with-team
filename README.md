@@ -32,9 +32,6 @@ python run.py                    # then open http://localhost:8000
 |---|---|
 | `dist-llm-grid/` | The whole project: the distributed inference engine, tests, deployment files and documentation |
 
-An unrelated project that was stored in this repository in earlier versions (a GPU genomic sequence aligner) has been removed.
-It is still available in the Git history.
-
 ## Honest status
 
 The system **runs and is tested** as a demonstration on one computer: two CPU worker processes share a small random-weight
